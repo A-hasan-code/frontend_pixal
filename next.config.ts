@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
       root: process.cwd(),
     },
   },
+  // Production optimizations
+  // For cPanel: use 'export' for static export
+  // For VPS/Server with PM2: use 'standalone'
+  output: process.env.NEXT_OUTPUT === 'export' ? 'export' : 'standalone',
   images: {
     remotePatterns: [
       {
@@ -25,7 +29,20 @@ const nextConfig: NextConfig = {
         hostname: 'cdn.simpleicons.org',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'pixalbotics.com',
+        pathname: '/**',
+      },
     ],
+    // For static export, images need to be unoptimized
+    unoptimized: process.env.NEXT_OUTPUT === 'export',
+  },
+  poweredByHeader: false, // Remove X-Powered-By header for security
+  compress: true, // Enable gzip compression
+  // Ensure Next.js works behind reverse proxy
+  async rewrites() {
+    return [];
   },
 };
 
